@@ -1,10 +1,17 @@
 import os
+import streamlit as st
 from google import genai
 from dotenv import load_dotenv
 
 load_dotenv()
-api_key = os.environ.get("GEMINI_API_KEY")
-client = genai.Client(api_key = api_key)
+
+api_key = st.secrets.get("GEMINI_API_KEY") or os.environ.get("GEMINI_API_KEY")
+
+if not api_key:
+    st.error("GEMINI_API_KEY is missing. Add it in Streamlit Cloud Secrets.")
+    st.stop()
+
+client = genai.Client(api_key=api_key)
 
 def intro_generator(topic):
     prompt = f""" as a beginner teach me about: {topic}
@@ -14,7 +21,7 @@ def intro_generator(topic):
                     - if it is relevent with the topic teach me time and sapce complexity.
                 """
     response = client.models.generate_content (
-        model = "gemini-3-flash-preview",
+        model = "gemini-2.5-flash",
         contents = [topic, prompt]
     )
     return response.text
@@ -27,7 +34,7 @@ def quiz_generator(topic):
                     each question sholud have 4 option.
                 - after question give solution with short explanation."""
     response = client.models.generate_content (
-        model = "gemini-3-flash-preview",
+        model = "gemini-2.5-flash",
         contents = [topic, prompt]
     )
     return response.text
@@ -38,7 +45,7 @@ def question_generator(topic):
                 Also provide mini code (for logic practice) question. Also please ignore my spelling mistake. Correct it by yourself.
                 after question give solution with explanation with easy."""
     response = client.models.generate_content (
-        model = "gemini-3-flash-preview",
+        model = "gemini-2.5-flash",
         contents = [topic, prompt]
     )
     return response.text
@@ -51,7 +58,7 @@ def exam_style_Q_generator(topic):
                 Also please ignore my spelling mistake. Correct it by yourself.
                 after question give solution with explanation with easy."""
     response = client.models.generate_content (
-        model = "gemini-3-flash-preview",
+        model = "gemini-2.5-flash",
         contents = [topic, prompt]
     )
     return response.text
@@ -64,7 +71,7 @@ def interview_style_Q_generator(topic):
                 Also please ignore my spelling mistake. Correct it by yourself.
                 after question give solution with explanation with easy."""
     response = client.models.generate_content (
-        model = "gemini-3-flash-preview",
+        model = "gemini-2.5-flash",
         contents = [topic, prompt]
     )
     return response.text
